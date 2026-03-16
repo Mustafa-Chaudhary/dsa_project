@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wasm Data Visualizer</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+</head>
+<body>
+
+    <div id="landing-page">
+        <div class="landing-content">
+            <h1 class="main-title">ALGO<span class="highlight">VIS</span></h1>
+            <p class="subtitle">Data Structure Visualizer</p>
+            <div class="landing-badge">C++ POWERED</div>
+            <button class="golden-btn" onclick="enterApp()">INITIALIZE SYSTEM</button>
+        </div>
+        <div class="glow-orb"></div>
+    </div>
+
+    <div id="app-wrapper" class="hidden">
+        
+        <nav class="glass-nav">
+            <div class="nav-brand">ALGO<span class="highlight">VIS</span> <span class="version">v1.0</span></div>
+            <div class="nav-links">
+                <a href="#" class="nav-item">GitHub</a>
+                <a href="#" class="nav-item filled">LinkedIn</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-grid">
+            
+            <aside class="sidebar glass-panel">
+                <div class="panel-header">
+                    <h2>Control Module</h2>
+                    <div class="status-dot active"></div>
+                </div>
+
+                <div class="control-group">
+                    <label>Input Value</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="valueInput" placeholder="42" required>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Data Structure</label>
+                    <div class="select-wrapper">
+                        <select id="ds-selector">
+                            <option value="linkedlist" selected>Linked List</option>
+                            <option value="avl">AVL Tree</option>
+                            <option value="heap">Binary Heap</option>
+                            <option value="graph">Graph (BFS/Dijkstra)</option>
+                            <option value="hash">Hash Table</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="actions-area">
+                    <div id="linkedlist-buttons" class="ds-buttons active">
+                        <button class="cyber-btn" onclick="insertToList()">+ Insert Node</button>
+                        <button class="cyber-btn danger" onclick="deleteFromList()">- Delete Node</button>
+                        <button class="cyber-btn ghost" onclick="clearList()">Reset</button>
+                    </div>
+
+                    <div id="avl-buttons" class="ds-buttons hidden">
+                        <button class="cyber-btn" onclick="insertToAVL()">+ Insert</button>
+                        <button class="cyber-btn danger" onclick="deleteFromAVL()">- Delete</button>
+                        <button class="cyber-btn ghost" onclick="clearAVL()">Reset</button>
+                    </div>
+
+                    <div id="heap-buttons" class="ds-buttons hidden">
+                        <select id="heapTypeSelector" onchange="toggleHeapType()" class="sub-select">
+                            <option value="1">Min Heap</option>
+                            <option value="0">Max Heap</option>
+                        </select>
+                        <button class="cyber-btn" onclick="insertToHeap()">+ Insert</button>
+                        <button class="cyber-btn warning" onclick="extractRoot()">Extract Root</button>
+                        <button class="cyber-btn ghost" onclick="clearHeap()">Reset</button>
+                    </div>
+
+                    <div id="graph-buttons" class="ds-buttons hidden">
+                        <select id="graphTypeSelector" onchange="toggleGraphType()" class="sub-select">
+                            <option value="1">Directed &rarr;</option>
+                            <option value="0">Undirected &harr;</option>
+                        </select>
+                        <div class="btn-row">
+                            <button class="cyber-btn small" onclick="addGraphNode()">+ Node</button>
+                            <button class="cyber-btn small" onclick="addGraphEdge()">+ Edge</button>
+                        </div>
+                        <div class="divider">Algorithms</div>
+                        <button class="cyber-btn" onclick="runBFS()">Run BFS</button>
+                        <button class="cyber-btn" onclick="runDijkstra()">Run Dijkstra</button>
+                        <button class="cyber-btn" onclick="runPrim()">Run Prim's MST</button>
+                    </div>
+
+                    <div id="hash-buttons" class="ds-buttons hidden">
+                        <button class="cyber-btn" onclick="insertToHash()">+ Insert</button>
+                        <button class="cyber-btn" onclick="searchHash()">Search</button>
+                        <button class="cyber-btn ghost" onclick="clearHash()">Reset</button>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-view">
+                <div class="canvas-container glass-panel">
+                    <div class="canvas-header">
+                        <span class="tab active">Visualizer Output</span>
+                        <div class="live-indicator">LIVE RENDER</div>
+                    </div>
+                    <canvas id="visualizer" width="900" height="550"></canvas>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card glass-panel">
+                        <h3>System Log</h3>
+                        <p id="log-message">System ready. Awaiting input...</p>
+                    </div>
+                    <div class="info-card glass-panel">
+                        <h3>State Metrics</h3>
+                        <div class="metrics-row">
+                            <span>Size: <b id="list-size">0</b></span>
+                            <span>Head: <b id="head-value">N/A</b></span>
+                            <span>Load: <b id="load-factor">0%</b></span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <div id="table-area" class="results-panel glass-panel hidden">
+                <h3>Data Matrix</h3>
+                <div id="matrix-output" class="code-block">Empty</div>
+                <h3>Algo Path</h3>
+                <div id="path-output" class="code-block">No results yet.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function enterApp() {
+            const landing = document.getElementById('landing-page');
+            const app = document.getElementById('app-wrapper');
+            landing.style.opacity = '0';
+            setTimeout(() => {
+                landing.style.display = 'none';
+                app.classList.remove('hidden');
+                window.dispatchEvent(new Event('resize'));
+            }, 600);
+        }
+
+        var Module = {
+            onRuntimeInitialized: function() {
+                console.log("Wasm Ready!");
+                document.dispatchEvent(new Event('wasmReady'));
+            }
+        };
+    </script>
+    <script src="logic.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

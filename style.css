@@ -1,0 +1,307 @@
+/* =========================================
+   1. VARIABLES & RESET
+   ========================================= */
+:root {
+    /* Base Palette - Deep Space */
+    --bg-dark: #020c1b;
+    --bg-panel: rgba(17, 34, 64, 0.6); /* Glass Effect */
+    --bg-input: #1b2d4f;
+    
+    /* Text */
+    --text-main: #e6f1ff;
+    --text-muted: #8892b0;
+    
+    /* Accents */
+    --primary: #64ffda;  /* Cyan */
+    --secondary: #bd34fe; /* Neon Purple */
+    --danger: #ff5555;
+    --gold: #FFD700;
+    
+    /* Glass settings */
+    --blur: 12px;
+    --border: 1px solid rgba(255,255,255, 0.1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Outfit', sans-serif; /* Modern Font */
+    margin: 0;
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(100, 255, 218, 0.05) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(189, 52, 254, 0.05) 0%, transparent 20%);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden; /* Prevent full page scroll, handle inside */
+}
+
+/* =========================================
+   2. LANDING PAGE (Cover)
+   ========================================= */
+#landing-page {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100vh;
+    background: radial-gradient(circle at center, #112240 0%, #020c1b 100%);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    z-index: 9999;
+    transition: opacity 0.6s ease;
+}
+
+.main-title {
+    font-size: 5rem;
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin: 0;
+    background: linear-gradient(to right, #fff, #64ffda);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.highlight { color: var(--primary); -webkit-text-fill-color: var(--primary); }
+
+.subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted);
+    margin-top: 10px;
+}
+
+.landing-badge {
+    background: rgba(100, 255, 218, 0.1);
+    color: var(--primary);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin: 20px 0 40px 0;
+    border: 1px solid var(--primary);
+}
+
+.golden-btn {
+    padding: 18px 50px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #020c1b;
+    background: linear-gradient(135deg, #FFD700, #ffb700);
+    border: none;
+    border-radius: 4px; /* Slightly sharp for tech feel */
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.golden-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.7);
+}
+
+/* =========================================
+   3. MAIN DASHBOARD LAYOUT
+   ========================================= */
+#app-wrapper.hidden { display: none; }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr; /* Fixed Sidebar, Fluid Main */
+    grid-template-rows: 1fr auto;
+    gap: 20px;
+    padding: 20px;
+    height: calc(100vh - 70px); /* Minus nav height */
+}
+
+/* Glass Panel Utility */
+.glass-panel {
+    background: var(--bg-panel);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    border: var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   4. NAVBAR
+   ========================================= */
+.glass-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(2, 12, 27, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.nav-brand { font-size: 1.5rem; font-weight: 700; letter-spacing: -1px; }
+.version { font-size: 0.8rem; opacity: 0.5; font-family: monospace; }
+
+.nav-item {
+    color: var(--text-muted);
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+}
+.nav-item:hover { color: var(--primary); }
+.nav-item.filled {
+    border: 1px solid var(--primary);
+    padding: 5px 15px;
+    border-radius: 4px;
+    color: var(--primary);
+}
+
+/* =========================================
+   5. SIDEBAR CONTROLS
+   ========================================= */
+.sidebar {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto; /* Allow scrolling if too tall */
+}
+
+.panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+}
+.panel-header h2 { font-size: 1.2rem; margin: 0; color: var(--text-main); }
+.status-dot { width: 8px; height: 8px; background: #333; border-radius: 50%; }
+.status-dot.active { background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+.control-group { margin-bottom: 20px; }
+.control-group label {
+    display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 1px;
+}
+
+input, select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid #233554;
+    color: var(--text-main);
+    padding: 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: 0.3s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 10px rgba(100, 255, 218, 0.2);
+}
+
+/* Cyber Buttons */
+.cyber-btn {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.cyber-btn:hover {
+    background: rgba(100, 255, 218, 0.1);
+    transform: translateX(5px); /* Move slightly right */
+    box-shadow: -5px 0 10px rgba(100, 255, 218, 0.1);
+}
+
+.cyber-btn.danger { border-color: var(--danger); color: var(--danger); }
+.cyber-btn.danger:hover { background: rgba(255, 85, 85, 0.1); }
+
+.cyber-btn.ghost { border-color: var(--text-muted); color: var(--text-muted); border-style: dashed; }
+.cyber-btn.ghost:hover { border-color: #fff; color: #fff; }
+
+.sub-select { margin-bottom: 15px; font-size: 0.9rem; }
+.btn-row { display: flex; gap: 10px; }
+.divider { font-size: 0.75rem; text-align: center; color: var(--text-muted); margin: 15px 0; position: relative; }
+.divider::before, .divider::after { content:""; position: absolute; top:50%; width: 30%; height: 1px; background: #233554; }
+.divider::before { left: 0; } .divider::after { right: 0; }
+
+.ds-buttons.hidden { display: none; }
+
+/* =========================================
+   6. VISUALIZATION AREA
+   ========================================= */
+.main-view {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.canvas-container {
+    flex-grow: 1;
+    display: flex; flex-direction: column;
+    padding: 5px;
+    position: relative;
+    overflow: hidden;
+}
+
+.canvas-header {
+    display: flex; justify-content: space-between;
+    padding: 10px 15px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.tab { font-size: 0.9rem; color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+.live-indicator { font-size: 0.7rem; color: var(--danger); animation: pulse 2s infinite; font-weight: bold; }
+
+@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+#visualizer {
+    width: 100%; height: 100%;
+    background-color: #e2e8f0; /* Keeping light gray for contrast with text */
+    /* If you want dark canvas, we need to change JS drawing colors. 
+       For now, let's keep it light but curve the corners */
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+/* =========================================
+   7. INFO GRID
+   ========================================= */
+.info-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    height: 120px;
+}
+
+.info-card { padding: 15px; display: flex; flex-direction: column; }
+.info-card h3 { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 10px 0; text-transform: uppercase; }
+
+#log-message {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.metrics-row {
+    display: flex; flex-direction: column; gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+}
+.metrics-row b { color: #fff; }
+
+/* =========================================
+   8. RESPONSIVE
+   ========================================= */
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; overflow-y: scroll; height: auto; }
+    .sidebar { max-height: 400px; }
+    .info-grid { grid-template-columns: 1fr; }
+}
